@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { resolve, sep } from 'node:path';
 
-const FOLDER = join(import.meta.dirname, '..', 'files');
+const FOLDER = resolve(import.meta.dirname, '..', 'files');
 
-// Room guides are plain text files, one per room type.
-export function openFile(name) {
-  return readFile(join(FOLDER, name), 'utf8');
+export async function openFile(name) {
+  const full = resolve(FOLDER, name);
+  if (!full.startsWith(FOLDER + sep)) throw new Error('outside the folder');
+  return readFile(full, 'utf8');
 }
