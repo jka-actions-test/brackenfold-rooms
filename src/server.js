@@ -1,15 +1,17 @@
 import { createServer } from 'node:http';
+import { parse } from 'node:url';
 import { openFile } from './files.js';
 
 export const app = createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://hotel.invalid');
+  const { pathname, query } = parse(req.url, true);
   try {
-    if (url.pathname === '/file') {
-      const text = await openFile(url.searchParams.get('name') ?? '');
+    if (pathname === '/file') {
+      const text = await openFile(query.name);
       return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(text);
     }
-    if (url.pathname === '/hello') {
-      return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end('<h1>Hello ' + url.searchParams.get('guest') + '</h1>');
+    if (pathname === '/hello') {
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      return res.end('<h1>Hello ' + query.guest + '</h1>');
     }
     res.writeHead(404).end();
   } catch {
